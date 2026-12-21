@@ -6,5 +6,6 @@ export default defineConfig({
 		name: "ndkey-otp",
 		compatibilityDate: "2026-11-17",
 		entrypoint,
+		domains: ["ndkey-otp.ypjcoding.com"],
 	},
 });
