@@ -61,6 +61,7 @@ describe("Token parsing", () => {
 
 		const result = await computeOtp(parsed, 29964044 * 60 * 1000 + 15_000);
 		expect(result.otp).toBe("34395236");
+		expect(result.nextOtp).toBe(generateSm3Otp(TEST_SEED, 29964045, 8));
 		expect(result.remain).toBe(45);
 	});
 
@@ -114,7 +115,7 @@ describe("Worker HTTP endpoints", () => {
 		expect(res.headers.get("content-type")).toContain("text/plain");
 		expect(res.headers.get("cache-control")).toContain("no-store");
 		const text = await res.text();
-		expect(text).toMatch(/^动态码：\d{8}（剩余 \d+ 秒）$/);
+		expect(text).toMatch(/^当前：\d{8}（剩余 \d+ 秒）\n下一组：\d{8}$/);
 	});
 
 	it("supports ?format=code and ?format=json on POST /api/otp", async () => {
@@ -148,12 +149,15 @@ describe("Worker HTTP endpoints", () => {
 		const data = (await jsonRes.json()) as {
 			ok: boolean;
 			otp: string;
+			nextOtp: string;
 			text: string;
 			crypto: number;
 		};
 		expect(data.ok).toBe(true);
 		expect(data.otp).toMatch(/^\d{8}$/);
+		expect(data.nextOtp).toMatch(/^\d{8}$/);
 		expect(data.text).toContain(data.otp);
+		expect(data.text).toContain(data.nextOtp);
 		expect(data.crypto).toBe(2);
 	});
 

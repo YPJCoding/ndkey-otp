@@ -41,10 +41,11 @@ function textResponse(body: string, status = 200): Response {
 	});
 }
 
-function formatOtpText(otp: string, remain: number, expired: boolean): string {
-	return expired
-		? `动态码：${otp}（剩余 ${remain} 秒，令牌已过期）`
-		: `动态码：${otp}（剩余 ${remain} 秒）`;
+function formatOtpText(otp: string, nextOtp: string, remain: number, expired: boolean): string {
+	const currentLine = expired
+		? `当前：${otp}（剩余 ${remain} 秒，令牌已过期）`
+		: `当前：${otp}（剩余 ${remain} 秒）`;
+	return `${currentLine}\n下一组：${nextOtp}`;
 }
 
 async function handleOtpRequest(request: Request, url: URL): Promise<Response> {
@@ -74,7 +75,7 @@ async function handleOtpRequest(request: Request, url: URL): Promise<Response> {
 	try {
 		const token = parseTokenInput(payload);
 		const result = await computeOtp(token);
-		const text = formatOtpText(result.otp, result.remain, result.expired);
+		const text = formatOtpText(result.otp, result.nextOtp, result.remain, result.expired);
 
 		if (wantJson) {
 			return jsonResponse({ ok: true, text, ...result }, 200);

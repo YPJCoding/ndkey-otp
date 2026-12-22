@@ -165,7 +165,7 @@ export function renderHomePage(origin: string): string {
           <br />② 添加 <strong>存储文件</strong>：将扫描结果保存为 <code>ndkey_token.txt</code>（开启覆盖）
         </li>
         <li>在「如果」下方添加 <strong>获取 URL 内容</strong>：
-          <br />• URL 填上方接口地址（默认直接返回拼接好的文本，如 <code>动态码：12345678（剩余 42 秒）</code>；加 <code>?format=code</code> 仅返回纯数字，加 <code>?format=json</code> 返回 JSON）
+          <br />• URL 填上方接口地址（默认直接返回当前与下一组动态码，如 <code>当前：12345678（剩余 42 秒） / 下一组：87654321</code>；加 <code>?format=code</code> 仅返回当前纯数字，加 <code>?format=json</code> 返回 JSON）
           <br />• 方法选 <strong>POST</strong>，请求体选 <strong>文件</strong>，传入第 1/2 步的二维码文本
         </li>
         <li>添加 <strong>显示通知</strong>（或 <strong>显示结果</strong>）：直接传入上一步的「URL 的内容」即可。</li>

@@ -44,7 +44,8 @@ npm run deploy
 
 - **默认（纯文本，`POST /api/otp`）**：
   ```text
-  动态码：34395236（剩余 42 秒）
+  当前：34395236（剩余 42 秒）
+  下一组：87654321
   ```
 - **仅纯数字（`POST /api/otp?format=code`）**：
   ```text
@@ -54,8 +55,9 @@ npm run deploy
   ```json
   {
   	"ok": true,
-  	"text": "动态码：34395236（剩余 42 秒）",
+  	"text": "当前：34395236（剩余 42 秒）\n下一组：87654321",
   	"otp": "34395236",
+  	"nextOtp": "87654321",
   	"remain": 42,
   	"timeStep": 60,
   	"counter": 29964044,

@@ -13,6 +13,7 @@ export interface ParsedToken {
 
 export interface OtpResult {
 	otp: string;
+	nextOtp: string;
 	remain: number;
 	timeStep: number;
 	counter: number;
@@ -291,13 +292,20 @@ export async function computeOtp(token: ParsedToken, nowMs = Date.now()): Promis
 	const remain = (counter + 1) * token.timeStep - nowSec;
 	const expired = Boolean(token.expireTime && token.expireTime > 0 && token.expireTime < nowMs);
 
-	const otp =
+	const [otp, nextOtp] =
 		token.crypto === 2
-			? generateSm3Otp(token.seed, counter, token.passwordLength)
-			: await generateHmacSha1Otp(token.seed, counter, token.passwordLength);
+			? [
+					generateSm3Otp(token.seed, counter, token.passwordLength),
+					generateSm3Otp(token.seed, counter + 1, token.passwordLength),
+				]
+			: await Promise.all([
+					generateHmacSha1Otp(token.seed, counter, token.passwordLength),
+					generateHmacSha1Otp(token.seed, counter + 1, token.passwordLength),
+				]);
 
 	return {
 		otp,
+		nextOtp,
 		remain,
 		timeStep: token.timeStep,
 		counter,
