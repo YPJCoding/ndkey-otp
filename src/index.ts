@@ -1,12 +1,21 @@
 import { renderHomePage } from "./html.ts";
 import { computeOtp, parseTokenInput, TokenParseError } from "./otp.ts";
 
-const JSON_SECURITY_HEADERS: Record<string, string> = {
-	"Content-Type": "application/json; charset=utf-8",
+const COMMON_SECURITY_HEADERS: Record<string, string> = {
 	"Cache-Control": "no-store, no-cache, must-revalidate",
 	Pragma: "no-cache",
 	"X-Content-Type-Options": "nosniff",
 	"Referrer-Policy": "no-referrer",
+};
+
+const JSON_SECURITY_HEADERS: Record<string, string> = {
+	...COMMON_SECURITY_HEADERS,
+	"Content-Type": "application/json; charset=utf-8",
+};
+
+const TEXT_SECURITY_HEADERS: Record<string, string> = {
+	...COMMON_SECURITY_HEADERS,
+	"Content-Type": "text/plain; charset=utf-8",
 };
 
 const HTML_SECURITY_HEADERS: Record<string, string> = {
@@ -25,12 +34,32 @@ function jsonResponse(body: unknown, status = 200): Response {
 	});
 }
 
-async function handleOtpRequest(request: Request): Promise<Response> {
+function textResponse(body: string, status = 200): Response {
+	return new Response(body, {
+		status,
+		headers: TEXT_SECURITY_HEADERS,
+	});
+}
+
+function formatOtpText(otp: string, remain: number, expired: boolean): string {
+	return expired
+		? `动态码：${otp}（剩余 ${remain} 秒，令牌已过期）`
+		: `动态码：${otp}（剩余 ${remain} 秒）`;
+}
+
+async function handleOtpRequest(request: Request, url: URL): Promise<Response> {
+	const format = (url.searchParams.get("format") ?? "text").toLowerCase();
+	const wantJson = format === "json";
+	const wantCode = format === "code";
+
+	const replyError = (message: string, status: number): Response =>
+		wantJson ? jsonResponse({ ok: false, error: message }, status) : textResponse(message, status);
+
 	const contentType = request.headers.get("content-type") ?? "";
 	const rawText = await request.text();
 
 	if (!rawText.trim()) {
-		return jsonResponse({ ok: false, error: "请求体不能为空，请传入二维码链接或 JSON" }, 400);
+		return replyError("请求体不能为空，请传入二维码链接或 JSON", 400);
 	}
 
 	let payload: unknown = rawText;
@@ -38,19 +67,27 @@ async function handleOtpRequest(request: Request): Promise<Response> {
 		try {
 			payload = JSON.parse(rawText);
 		} catch {
-			return jsonResponse({ ok: false, error: "JSON 格式错误" }, 400);
+			return replyError("JSON 格式错误", 400);
 		}
 	}
 
 	try {
 		const token = parseTokenInput(payload);
 		const result = await computeOtp(token);
-		return jsonResponse({ ok: true, ...result }, 200);
+		const text = formatOtpText(result.otp, result.remain, result.expired);
+
+		if (wantJson) {
+			return jsonResponse({ ok: true, text, ...result }, 200);
+		}
+		if (wantCode) {
+			return textResponse(result.otp, 200);
+		}
+		return textResponse(text, 200);
 	} catch (error) {
 		if (error instanceof TokenParseError) {
-			return jsonResponse({ ok: false, error: error.message }, 400);
+			return replyError(error.message, 400);
 		}
-		return jsonResponse({ ok: false, error: "计算动态码失败" }, 500);
+		return replyError("计算动态码失败", 500);
 	}
 }
 
@@ -72,9 +109,9 @@ export default {
 
 		if (pathname === "/api/otp") {
 			if (request.method === "POST") {
-				return handleOtpRequest(request);
+				return handleOtpRequest(request, url);
 			}
-			return jsonResponse({ ok: false, error: "请使用 POST 方法调用 /api/otp" }, 405);
+			return textResponse("请使用 POST 方法调用 /api/otp", 405);
 		}
 
 		return jsonResponse({ ok: false, error: "Not Found" }, 404);

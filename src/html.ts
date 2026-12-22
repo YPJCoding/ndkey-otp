@@ -165,12 +165,10 @@ export function renderHomePage(origin: string): string {
           <br />② 添加 <strong>存储文件</strong>：将扫描结果保存为 <code>ndkey_token.txt</code>（开启覆盖）
         </li>
         <li>在「如果」下方添加 <strong>获取 URL 内容</strong>：
-          <br />• URL 填上方接口地址
-          <br />• 方法选 <strong>POST</strong>，请求体选 <strong>文件</strong>（直接选第 1/2 步的二维码文本即可，或 JSON <code>{"qr": "..."}</code>）
+          <br />• URL 填上方接口地址（默认直接返回拼接好的文本，如 <code>动态码：12345678（剩余 42 秒）</code>；加 <code>?format=code</code> 仅返回纯数字，加 <code>?format=json</code> 返回 JSON）
+          <br />• 方法选 <strong>POST</strong>，请求体选 <strong>文件</strong>，传入第 1/2 步的二维码文本
         </li>
-        <li>添加 <strong>获取词典值</strong>：键名填 <code>otp</code>，再取一次键名 <code>remain</code>。</li>
-        <li>添加 <strong>拷贝到剪贴板</strong>：拷贝 <code>otp</code>。</li>
-        <li>添加 <strong>显示通知</strong>：内容填 <code>动态码：[otp]（剩余 [remain] 秒，已复制）</code>。</li>
+        <li>添加 <strong>显示通知</strong>（或 <strong>显示结果</strong>）：直接传入上一步的「URL 的内容」即可。</li>
       </ol>
       <div class="privacy">隐私说明：快捷指令仅将二维码原文通过 HTTPS POST 发送到本接口，Worker 仅在内存中完成 SM3 / HMAC-SHA1 计算并立即丢弃，不落库、不记录任何请求体日志、禁用缓存。如需 100% 不经服务器，请切换到「本地令牌」标签页。</div>
     </div>

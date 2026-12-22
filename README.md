@@ -42,20 +42,30 @@ npm run deploy
 
 **响应示例：**
 
-```json
-{
-	"ok": true,
-	"otp": "34395236",
-	"remain": 42,
-	"timeStep": 60,
-	"counter": 29964044,
-	"crypto": 2,
-	"digits": 8,
-	"serial": "0000000001",
-	"companyName": "企业名称",
-	"expired": false
-}
-```
+- **默认（纯文本，`POST /api/otp`）**：
+  ```text
+  动态码：34395236（剩余 42 秒）
+  ```
+- **仅纯数字（`POST /api/otp?format=code`）**：
+  ```text
+  34395236
+  ```
+- **JSON（`POST /api/otp?format=json`）**：
+  ```json
+  {
+  	"ok": true,
+  	"text": "动态码：34395236（剩余 42 秒）",
+  	"otp": "34395236",
+  	"remain": 42,
+  	"timeStep": 60,
+  	"counter": 29964044,
+  	"crypto": 2,
+  	"digits": 8,
+  	"serial": "0000000001",
+  	"companyName": "企业名称",
+  	"expired": false
+  }
+  ```
 
 ## iOS 快捷指令模板搭建（可生成 iCloud 链接分享给他人）
 
@@ -64,11 +74,9 @@ npm run deploy
    - **扫描二维码或条形码**
    - **存储文件**：保存到 `Shortcuts/ndkey_token.txt`（勾选覆盖）
 3. **获取 URL 内容**：
-   - URL：`https://<你的Worker域名>/api/otp`
+   - URL：`https://ndkey-otp.ypjcoding.com/api/otp`
    - 方法：`POST`
    - 请求体：选 **文件**，直接传入第 1/2 步的二维码文本
-4. **获取词典值**：分别取出 `otp` 和 `remain`。
-5. **拷贝到剪贴板**：拷贝 `otp`。
-6. **显示通知**：`动态码：[otp]（剩余 [remain] 秒，已复制）`。
+4. **显示通知**（或 **显示结果**）：直接传入上一步的「URL 的内容」。
 
 > 更换令牌时，在 iPhone「文件 → iCloud 云盘 → Shortcuts」中删除 `ndkey_token.txt`，下次运行会自动重新扫码。

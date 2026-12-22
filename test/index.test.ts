@@ -91,7 +91,7 @@ describe("Worker HTTP endpoints", () => {
 		expect(html).toContain("https://example.com/api/otp");
 	});
 
-	it("computes OTP via POST /api/otp with JSON body", async () => {
+	it("returns formatted text by default via POST /api/otp", async () => {
 		const b64 = toBase64Url(
 			JSON.stringify({
 				activationMethod: 1,
@@ -111,16 +111,13 @@ describe("Worker HTTP endpoints", () => {
 			body: JSON.stringify({ qr: `https://mtc.ndkey.com/index.html#${b64}` }),
 		});
 		expect(res.status).toBe(200);
+		expect(res.headers.get("content-type")).toContain("text/plain");
 		expect(res.headers.get("cache-control")).toContain("no-store");
-		const data = (await res.json()) as { ok: boolean; otp: string; remain: number; crypto: number };
-		expect(data.ok).toBe(true);
-		expect(data.otp).toMatch(/^\d{8}$/);
-		expect(data.remain).toBeGreaterThanOrEqual(1);
-		expect(data.remain).toBeLessThanOrEqual(60);
-		expect(data.crypto).toBe(2);
+		const text = await res.text();
+		expect(text).toMatch(/^动态码：\d{8}（剩余 \d+ 秒）$/);
 	});
 
-	it("computes OTP via POST /api/otp with text/plain QR body", async () => {
+	it("supports ?format=code and ?format=json on POST /api/otp", async () => {
 		const b64 = toBase64Url(
 			JSON.stringify({
 				activationMethod: 1,
@@ -132,15 +129,32 @@ describe("Worker HTTP endpoints", () => {
 				},
 			}),
 		);
-		const res = await SELF.fetch("https://example.com/api/otp", {
+		const qr = `https://mtc.ndkey.com/index.html#${b64}`;
+
+		const codeRes = await SELF.fetch("https://example.com/api/otp?format=code", {
 			method: "POST",
 			headers: { "content-type": "text/plain" },
-			body: `https://mtc.ndkey.com/index.html#${b64}`,
+			body: qr,
 		});
-		expect(res.status).toBe(200);
-		const data = (await res.json()) as { ok: boolean; otp: string };
+		expect(codeRes.status).toBe(200);
+		expect(await codeRes.text()).toMatch(/^\d{8}$/);
+
+		const jsonRes = await SELF.fetch("https://example.com/api/otp?format=json", {
+			method: "POST",
+			headers: { "content-type": "text/plain" },
+			body: qr,
+		});
+		expect(jsonRes.status).toBe(200);
+		const data = (await jsonRes.json()) as {
+			ok: boolean;
+			otp: string;
+			text: string;
+			crypto: number;
+		};
 		expect(data.ok).toBe(true);
 		expect(data.otp).toMatch(/^\d{8}$/);
+		expect(data.text).toContain(data.otp);
+		expect(data.crypto).toBe(2);
 	});
 
 	it("returns 400 on invalid input and 405 on GET /api/otp", async () => {
