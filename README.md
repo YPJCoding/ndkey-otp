@@ -1,10 +1,10 @@
-# ndkey-otp (Cloudflare Workers)
+# ndkey-otp (Cloudflare Workers API)
 
-无状态、零依赖的宁盾动态令牌服务，支持部署到 Cloudflare Workers 并分享给多人使用：
+无状态、零依赖的宁盾动态令牌计算 API，运行在 Cloudflare Workers 上，适合配合 iOS 快捷指令分享给多人使用：
 
-- **算法兼容**：完整支持宁盾国密 **SM3**（`crypto: 2`）和标准 **HMAC-SHA1**（`crypto: 1`）以及 `otpauth://totp/...`。
-- **隐私优先**：服务端**无数据库、不存储任何令牌、不打印请求体日志、禁用缓存**；同时提供纯浏览器本地计算的离线网页版（PWA）。
-- **多人一键使用**：配合 iOS 快捷指令，只需分享一个快捷指令模板，每个人首次运行扫码绑定自己的二维码，之后每次点击 1 秒弹出动态码并自动复制。
+- **算法兼容**：支持宁盾国密 **SM3**（`crypto: 2`）、标准 **HMAC-SHA1**（`crypto: 1`）以及 `otpauth://totp/...`。
+- **隐私优先**：无数据库、不存储任何令牌、不打印请求体日志、响应头禁用缓存（`Cache-Control: no-store`）。
+- **多人一键使用**：配合 iOS 快捷指令，每个人首次运行扫码绑定自己的二维码，之后每次点击直接返回当前与下一组动态码。
 
 ## 快速开始
 
@@ -22,15 +22,15 @@ npm run deploy
 
 ## 接口说明
 
-### `GET /`
+### `GET /health`
 
-打开 Web 页面（支持「本地离线令牌」与「iOS 快捷指令配置说明」）。
+健康检查，返回 `{"ok":true}`。
 
 ### `POST /api/otp`
 
 无状态计算动态码。支持以下任一请求体格式：
 
-1. **纯文本**（推荐给 iOS 快捷指令使用，最省事）：直接 POST 宁盾二维码链接或 `#` 后的 Base64URL 字符串。
+1. **纯文本**（推荐给 iOS 快捷指令使用）：直接 POST 宁盾二维码链接或 `#` 后的 Base64URL 字符串。
 2. **JSON（二维码）**：
    ```json
    { "qr": "https://mtc.ndkey.com/mtc/appDownload/index.html#eyJ..." }

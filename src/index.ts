@@ -1,4 +1,3 @@
-import { renderHomePage } from "./html.ts";
 import { computeOtp, parseTokenInput, TokenParseError } from "./otp.ts";
 
 const COMMON_SECURITY_HEADERS: Record<string, string> = {
@@ -16,15 +15,6 @@ const JSON_SECURITY_HEADERS: Record<string, string> = {
 const TEXT_SECURITY_HEADERS: Record<string, string> = {
 	...COMMON_SECURITY_HEADERS,
 	"Content-Type": "text/plain; charset=utf-8",
-};
-
-const HTML_SECURITY_HEADERS: Record<string, string> = {
-	"Content-Type": "text/html; charset=utf-8",
-	"Cache-Control": "no-store",
-	"X-Content-Type-Options": "nosniff",
-	"Referrer-Policy": "no-referrer",
-	"Content-Security-Policy":
-		"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none';",
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -96,13 +86,6 @@ export default {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 		const { pathname } = url;
-
-		if (request.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
-			return new Response(renderHomePage(url.origin), {
-				status: 200,
-				headers: HTML_SECURITY_HEADERS,
-			});
-		}
 
 		if (request.method === "GET" && pathname === "/health") {
 			return jsonResponse({ ok: true });

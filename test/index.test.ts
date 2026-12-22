@@ -82,14 +82,13 @@ describe("Token parsing", () => {
 });
 
 describe("Worker HTTP endpoints", () => {
-	it("serves PWA home page with security headers", async () => {
-		const res = await SELF.fetch("https://example.com/");
-		expect(res.status).toBe(200);
-		expect(res.headers.get("content-type")).toContain("text/html");
-		expect(res.headers.get("cache-control")).toContain("no-store");
-		const html = await res.text();
-		expect(html).toContain("宁盾动态令牌");
-		expect(html).toContain("https://example.com/api/otp");
+	it("responds to GET /health and returns 404 on /", async () => {
+		const healthRes = await SELF.fetch("https://example.com/health");
+		expect(healthRes.status).toBe(200);
+		expect(await healthRes.json()).toEqual({ ok: true });
+
+		const rootRes = await SELF.fetch("https://example.com/");
+		expect(rootRes.status).toBe(404);
 	});
 
 	it("returns formatted text by default via POST /api/otp", async () => {
