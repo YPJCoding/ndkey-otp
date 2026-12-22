@@ -80,17 +80,3 @@ npm run deploy
   	"expired": false
   }
   ```
-
-## 手动搭建 iOS 快捷指令（参考）
-
-1. **获取文件**：路径填 `ndkey_token.txt`（在 `Shortcuts` 文件夹），**关闭**「找不到文件时报错」。
-2. **如果**「文件」_没有任何值_：
-   - **扫描二维码或条形码**
-   - **存储文件**：保存到 `Shortcuts/ndkey_token.txt`（勾选覆盖）
-3. **获取 URL 内容**：
-   - URL：`https://ndkey-otp.ypjcoding.com/api/otp`
-   - 方法：`POST`
-   - 请求体：选 **文件**，直接传入第 1/2 步的二维码文本
-4. **显示通知**（或 **显示结果**）：直接传入上一步的「URL 的内容」。
-
-> 更换令牌时，在 iPhone「文件 → iCloud 云盘 → Shortcuts」中删除 `ndkey_token.txt`，下次运行会自动重新扫码。
